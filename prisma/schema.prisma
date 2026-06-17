@@ -1,0 +1,38 @@
+// Websitify Prisma schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Site {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  sourceUrl    String
+  businessName String
+  business     String // JSON blob of extracted business data
+  html         String // generated website HTML
+  model        String? // LLM model used to generate
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // V2: chat-based customization history
+  messages Message[]
+}
+
+// V2 scaffolding: each customization request + the resulting HTML revision
+model Message {
+  id        String   @id @default(cuid())
+  siteId    String
+  role      String // "user" | "assistant"
+  content   String
+  html      String? // HTML snapshot produced by this turn (assistant only)
+  createdAt DateTime @default(now())
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+}
